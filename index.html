@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>매장 VOC 입력</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f5f7;
+    --card:#ffffff;
+    --text:#1a1a1a;
+    --text-sec:#6b7280;
+    --text-ter:#9ca3af;
+    --border:#e5e7eb;
+    --border-strong:#d1d5db;
+    --info-bg:#e6f1fb;
+    --info-text:#0c447c;
+    --info-border:#378add;
+    --success-bg:#e1f5ee;
+    --success-text:#0f6e56;
+    --success-border:#1d9e75;
+    --danger-bg:#fceaea;
+    --danger-text:#a32d2d;
+    --danger-border:#e24b4a;
+    --gray-bg:#eceef0;
+    --radius:12px;
+    --radius-sm:8px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:'Pretendard',-apple-system,sans-serif;
+    line-height:1.5; padding:16px;
+    display:flex; justify-content:center;
+  }
+  .wrap{width:100%; max-width:440px;}
+  .card{
+    background:var(--card); border:1px solid var(--border);
+    border-radius:var(--radius); padding:18px;
+  }
+  h1{font-size:17px; font-weight:600; margin:0;}
+  .sub{font-size:13px; color:var(--text-sec); margin:2px 0 0;}
+  .label{font-size:13px; font-weight:600; color:var(--text-sec); margin:0 0 8px;}
+  select,textarea{
+    width:100%; font-family:inherit; font-size:15px; color:var(--text);
+    border:1px solid var(--border-strong); border-radius:var(--radius-sm);
+    padding:11px 12px; background:#fff; outline:none;
+  }
+  select:focus,textarea:focus{border-color:var(--info-border);}
+  textarea{resize:none; line-height:1.6;}
+  button{
+    font-family:inherit; font-size:14px; font-weight:500; cursor:pointer;
+    border:1px solid var(--border-strong); border-radius:var(--radius-sm);
+    padding:11px 12px; background:#fff; color:var(--text);
+    transition:opacity .12s, background .12s;
+  }
+  button:active{transform:scale(0.98);}
+  .btn-primary{background:var(--info-bg); color:var(--info-text); border-color:var(--info-border); font-weight:600;}
+  .btn-block{width:100%;}
+  .row{display:flex; gap:8px;}
+  .grid2{display:grid; grid-template-columns:repeat(2,1fr); gap:8px;}
+  .sent-btn{flex:1; font-weight:600; display:flex; align-items:center; justify-content:center; gap:4px;}
+  .divider{border-top:1px solid var(--border-strong); margin:18px -18px;}
+  .top{display:flex; align-items:center; justify-content:space-between; padding:8px 4px 12px;}
+  .store-name{font-size:15px; font-weight:600; margin:0;}
+  .btn-sm{font-size:12px; padding:6px 10px;}
+  .count-row{display:flex; align-items:center; justify-content:space-between; margin:18px 4px 10px;}
+  .count-row .c{font-size:13px; color:var(--text-sec);}
+  .count-row .c b{color:var(--info-text);}
+  .count-row .saved{font-size:12px; color:var(--text-ter);}
+  .entry{
+    background:var(--card); border:1px solid var(--border);
+    border-radius:var(--radius-sm); padding:11px 13px; margin-bottom:8px;
+  }
+  .entry .head{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+  .entry p{margin:0; font-size:14px; line-height:1.55;}
+  .entry .meta{margin-top:6px; font-size:11px; color:var(--text-ter);}
+  .del{padding:3px 7px; font-size:12px; flex-shrink:0; border-color:var(--border);}
+  .hint{margin:8px 0 0; font-size:12px; color:var(--danger-text); display:none;}
+  .hidden{display:none;}
+  .badge{display:inline-block; font-size:10px; padding:1px 6px; border-radius:5px; margin-right:5px;}
+  .badge-pos{background:var(--success-bg); color:var(--success-text);}
+  .badge-neg{background:var(--danger-bg); color:var(--danger-text);}
+  .badge-neu{background:var(--gray-bg); color:var(--text-sec);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 매장 선택 -->
+  <div id="storePick" class="card">
+    <h1>오늘 근무하신 매장은?</h1>
+    <p class="sub">한 번만 선택하면 오늘은 계속 이 매장으로 기록돼요</p>
+    <div style="margin-top:14px;">
+      <select id="storeSel">
+        <option value="">매장 선택</option>
+      </select>
+    </div>
+    <button id="startBtn" class="btn-block" style="margin-top:12px; opacity:.45; cursor:not-allowed;">매장을 먼저 선택해주세요</button>
+  </div>
+
+  <!-- 입력 영역 -->
+  <div id="entryArea" class="hidden">
+    <div class="top">
+      <div>
+        <p id="storeLabel" class="store-name"></p>
+        <p class="sub">생각나는 대로 계속 추가하세요</p>
+      </div>
+      <button id="changeStore" class="btn-sm">매장 변경</button>
+    </div>
+
+    <div class="card">
+      <textarea id="textM" rows="3" placeholder="예) 키즈 패딩 100사이즈 품절을 아쉬워하는 손님이 많았어요"></textarea>
+
+      <div style="margin-top:18px;">
+        <p class="label">느낌</p>
+        <div id="sentM" class="row"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <p class="label">주제</p>
+      <div id="catM" class="grid2"></div>
+
+      <button id="addBtn" class="btn-primary btn-block" style="margin-top:18px;">＋ 추가하고 다음 작성</button>
+      <p id="addHint" class="hint">내용 · 느낌 · 주제를 모두 채워주세요</p>
+    </div>
+
+    <div class="count-row">
+      <p class="c">오늘 기록 <b id="countM">0</b>건</p>
+      <span class="saved">추가 즉시 저장됨</span>
+    </div>
+    <div id="listM"></div>
+  </div>
+
+</div>
+
+<script>
+const stores = [
+  ["SP001","스파오 강남점"],["SP002","스파오 홍대점"],["SP003","스파오 잠실롯데점"],
+  ["SP004","스파오 명동점"],["SP005","스파오 부산서면점"],["SP006","스파오 대구동성로점"],
+  ["SP007","스파오 일산점"],["SP008","스파오 수원점"],["SP009","스파오 인천점"],
+  ["SP010","스파오 광주충장로점"],["SP011","스파오 대전둔산점"],["SP012","스파오 천안점"]
+];
+const sel = document.getElementById("storeSel");
+stores.forEach(s=>{ const o=document.createElement("option"); o.value=s[0]; o.textContent=s[1]; sel.appendChild(o); });
+
+let currentStore=null;
+let pick={sentiment:null,category:null};
+let entries=[];
+
+const startBtn=document.getElementById("startBtn");
+const storePick=document.getElementById("storePick");
+const entryArea=document.getElementById("entryArea");
+const storeLabel=document.getElementById("storeLabel");
+
+function refreshStart(){
+  if(sel.value){
+    startBtn.textContent="시작하기"; startBtn.style.opacity="1"; startBtn.style.cursor="pointer";
+    startBtn.classList.add("btn-primary");
+  }else{
+    startBtn.textContent="매장을 먼저 선택해주세요"; startBtn.style.opacity=".45"; startBtn.style.cursor="not-allowed";
+    startBtn.classList.remove("btn-primary");
+  }
+}
+sel.onchange=refreshStart;
+startBtn.onclick=function(){
+  if(!sel.value) return;
+  currentStore=sel.options[sel.selectedIndex].text;
+  storeLabel.textContent="🏬 "+currentStore;
+  storePick.classList.add("hidden");
+  entryArea.classList.remove("hidden");
+};
+document.getElementById("changeStore").onclick=function(){
+  entryArea.classList.add("hidden");
+  storePick.classList.remove("hidden");
+};
+
+const sentOpts=[
+  ["긍정","success","🙂"],
+  ["부정","danger","🙁"],
+  ["중립","neutral","➖"]
+];
+const sentBox=document.getElementById("sentM");
+function styleSent(btn,o,active){
+  if(o[1]==="neutral"){
+    btn.style.background=active?"#d1d5db":"var(--gray-bg)";
+    btn.style.color=active?"var(--text)":"var(--text-sec)";
+    btn.style.borderColor="var(--border-strong)";
+    btn.style.opacity=active?"1":".8";
+  }else{
+    btn.style.background="var(--"+o[1]+"-bg)";
+    btn.style.color="var(--"+o[1]+"-text)";
+    btn.style.borderColor=active?"var(--"+o[1]+"-text)":"var(--"+o[1]+"-border)";
+    btn.style.opacity=active?"1":".55";
+  }
+}
+function buildSent(){
+  sentBox.innerHTML="";
+  sentOpts.forEach(o=>{
+    const b=document.createElement("button");
+    b.className="sent-btn";
+    b.textContent=o[2]+" "+o[0];
+    styleSent(b,o,false);
+    b.onclick=function(){
+      pick.sentiment=o[0];
+      sentOpts.forEach((oo,i)=>styleSent(sentBox.children[i],oo,false));
+      styleSent(b,o,true);
+    };
+    sentBox.appendChild(b);
+  });
+}
+const cats=["디자인","품질","소재","사이즈","서비스","고객경험","매장환경","기타"];
+const catBox=document.getElementById("catM");
+function buildCat(){
+  catBox.innerHTML="";
+  cats.forEach(c=>{
+    const b=document.createElement("button");
+    b.textContent=c;
+    b.onclick=function(){
+      pick.category=c;
+      [...catBox.children].forEach(x=>{x.classList.remove("btn-primary");});
+      b.classList.add("btn-primary");
+    };
+    catBox.appendChild(b);
+  });
+}
+buildSent(); buildCat();
+
+const ta=document.getElementById("textM");
+const listM=document.getElementById("listM");
+const countM=document.getElementById("countM");
+const addHint=document.getElementById("addHint");
+
+function badge(s){
+  if(s==="긍정") return '<span class="badge badge-pos">긍정</span>';
+  if(s==="부정") return '<span class="badge badge-neg">부정</span>';
+  return '<span class="badge badge-neu">중립</span>';
+}
+function renderList(){
+  countM.textContent=entries.length;
+  listM.innerHTML=entries.map((e,i)=>
+    '<div class="entry"><div class="head">'
+    +'<p>'+e.text+'</p>'
+    +'<button class="del" data-i="'+i+'" aria-label="삭제">✕</button></div>'
+    +'<div class="meta">'+badge(e.sentiment)+e.category+' · 저장됨</div></div>'
+  ).join("");
+  [...listM.getElementsByClassName("del")].forEach(b=>{
+    b.onclick=function(){ entries.splice(+b.dataset.i,1); renderList(); };
+  });
+}
+
+document.getElementById("addBtn").onclick=function(){
+  const text=ta.value.trim();
+  if(!text||!pick.sentiment||!pick.category){
+    addHint.style.display="block"; ta.style.borderColor="var(--danger-border)";
+    setTimeout(()=>{ta.style.borderColor=""; addHint.style.display="none";},1600);
+    return;
+  }
+  entries.unshift({store:currentStore,text:text,sentiment:pick.sentiment,category:pick.category});
+  renderList();
+  ta.value=""; pick={sentiment:null,category:null}; buildSent(); buildCat(); ta.focus();
+};
+
+refreshStart();
+</script>
+</body>
+</html>
